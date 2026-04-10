@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment - Step 3{% endblock %}
+{% block content %}
+
+<style>
+    .wizard-steps {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 3rem;
+        gap: 2rem;
+    }
+    .wizard-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .step-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #404040;
+        color: #808080;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+    .step-circle.active {
+        background: #D4A76A;
+        color: #fff;
+    }
+    .step-circle.completed {
+        background: #7a9e7e;
+        color: #fff;
+    }
+</style>
+
+<div class="wizard-steps">
+    <div class="wizard-step">
+        <div class="step-circle completed">✓</div>
+        <span style="color: #7a9e7e;">Date Selected</span>
+    </div>
+    <div style="width: 100px; height: 2px; background: #7a9e7e; margin-top: 25px;"></div>
+    <div class="wizard-step">
+        <div class="step-circle completed">✓</div>
+        <span style="color: #7a9e7e;">Time Selected</span>
+    </div>
+    <div style="width: 100px; height: 2px; background: #D4A76A; margin-top: 25px;"></div>
+    <div class="wizard-step">
+        <div class="step-circle active">3</div>
+        <span style="color: #D4A76A; font-weight: bold;">Confirm</span>
+    </div>
+</div>
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 1rem;">Confirm Your Appointment</h1>
+<p style="text-align: center; color: #808080; margin-bottom: 3rem;">Please review your appointment details</p>
+
+<div class="card" style="max-width: 700px; margin: 0 auto; background: linear-gradient(135deg, #3d3528 0%, #2d2d2d 100%); border: 2px solid #D4A76A;">
+    <h2 class="card-title" style="color: #D4A76A;">📋 Appointment Summary</h2>
+    
+    <div style="background: #2d2d2d; border-radius: 8px; padding: 2rem; margin-bottom: 2rem;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem;">
+            <div>
+                <p style="color: #808080; font-size: 0.9rem; margin-bottom: 0.5rem;">Doctor</p>
+                <p style="color: #e0e0e0; font-size: 1.2rem; font-weight: bold;">Dr. {{ doctor.name }}</p>
+                <p style="color: #D4A76A;">{{ doctor.department.name }}</p>
+            </div>
+            <div>
+                <p style="color: #808080; font-size: 0.9rem; margin-bottom: 0.5rem;">Date & Time</p>
+                <p style="color: #e0e0e0; font-size: 1.2rem; font-weight: bold;">{{ selected_date }}</p>
+                <p style="color: #D4A76A;">{{ selected_time }}</p>
+            </div>
+        </div>
+        
+        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #404040;">
+            <p style="color: #808080; font-size: 0.9rem; margin-bottom: 0.5rem;">Qualification</p>
+            <p style="color: #e0e0e0;">{{ doctor.qualification }}</p>
+        </div>
+        
+        <div style="margin-top: 1rem;">
+            <p style="color: #808080; font-size: 0.9rem; margin-bottom: 0.5rem;">Experience</p>
+            <p style="color: #e0e0e0;">{{ doctor.experience }} years</p>
+        </div>
+    </div>
+    
+    <form method="POST">
+        <div class="form-group">
+            <label class="form-label" style="color: #D4A76A;">Reason for Visit (Optional)</label>
+            <textarea class="form-control" name="reason" rows="3" placeholder="Describe your symptoms or reason for consultation..."></textarea>
+        </div>
+        
+        <div style="background: #3d3d2d; border-left: 4px solid #D4A76A; padding: 1rem; border-radius: 5px; margin-bottom: 2rem;">
+            <p style="color: #D4A76A; font-weight: bold; margin-bottom: 0.5rem;">⚠️ Important Note:</p>
+            <p style="color: #b0b0b0; font-size: 0.9rem;">Please arrive 10 minutes before your scheduled time. If you need to cancel or reschedule, please do so at least 24 hours in advance.</p>
+        </div>
+        
+        <div style="display: flex; gap: 1rem;">
+            <a href="{{ url_for('patient_book_time') }}" class="btn-secondary" style="flex: 1; text-align: center;">← Back</a>
+            <button type="submit" class="btn-primary" style="flex: 1; background: #D4A76A; font-size: 1.1rem;">✅ Confirm Booking</button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Medical History{% endblock %}
+{% block content %}
+
+<style>
+    .medical-record {
+        background: #fff;
+        color: #000;
+        padding: 2rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .record-header {
+        border-bottom: 3px solid #D4A76A;
+        padding-bottom: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .record-section {
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        background: #f9f9f9;
+        border-left: 4px solid #D4A76A;
+    }
+    @media print {
+        body { background: #fff; }
+        .no-print { display: none; }
+    }
+</style>
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 2rem;" class="no-print">Medical History</h1>
+
+<div class="no-print" style="text-align: right; margin-bottom: 1rem;">
+    <button onclick="window.print()" style="background: #D4A76A; color: #fff; border: none; padding: 0.7rem 1.5rem; border-radius: 5px; cursor: pointer;">🖨️ Print Records</button>
+</div>
+
+{% if appointments %}
+    {% for apt in appointments %}
+    <div class="medical-record">
+        <div class="record-header">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                    <h2 style="color: #D4A76A; margin-bottom: 0.5rem;">🏥 MEDICAL RECORD</h2>
+                    <p style="color: #666; font-size: 0.9rem;">Hospital Management System</p>
+                </div>
+                <div style="text-align: right;">
+                    <p style="font-weight: bold;">Date: {{ apt.appointment_date.strftime('%d %B %Y') }}</p>
+                    <p style="color: #666;">Time: {{ apt.appointment_time.strftime('%I:%M %p') }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="record-section">
+            <h3 style="color: #D4A76A; margin-bottom: 1rem;">Patient Information</h3>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                <div>
+                    <p style="color: #666; font-size: 0.85rem;">Name</p>
+                    <p style="font-weight: bold;">{{ patient.name }}</p>
+                </div>
+                <div>
+                    <p style="color: #666; font-size: 0.85rem;">Age</p>
+                    <p style="font-weight: bold;">{{ patient.age }} years</p>
+                </div>
+                <div>
+                    <p style="color: #666; font-size: 0.85rem;">Gender</p>
+                    <p style="font-weight: bold;">{{ patient.gender }}</p>
+                </div>
+                <div>
+                    <p style="color: #666; font-size: 0.85rem;">Blood Group</p>
+                    <p style="font-weight: bold;">{{ patient.blood_group }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="record-section">
+            <h3 style="color: #D4A76A; margin-bottom: 1rem;">Consulting Physician</h3>
+            <p style="font-weight: bold; font-size: 1.1rem;">Dr. {{ apt.doctor.name }}</p>
+            <p style="color: #666;">{{ apt.doctor.department.name }}</p>
+            <p style="color: #666; font-size: 0.9rem;">{{ apt.doctor.qualification }} | {{ apt.doctor.experience }} years experience</p>
+        </div>
+        
+        {% if apt.treatment %}
+        <div class="record-section">
+            <h3 style="color: #D4A76A; margin-bottom: 1rem;">Diagnosis</h3>
+            <p style="line-height: 1.6;">{{ apt.treatment.diagnosis }}</p>
+        </div>
+        
+        <div class="record-section">
+            <h3 style="color: #D4A76A; margin-bottom: 1rem;">Prescription</h3>
+            <div style="background: #fff; border: 1px solid #ddd; padding: 1rem; border-radius: 5px;">
+                <pre style="white-space: pre-wrap; font-family: 'Courier New', monospace; margin: 0;">{{ apt.treatment.prescription }}</pre>
+            </div>
+        </div>
+        
+        {% if apt.treatment.notes %}
+        <div class="record-section">
+            <h3 style="color: #D4A76A; margin-bottom: 1rem;">Additional Notes</h3>
+            <p style="line-height: 1.6;">{{ apt.treatment.notes }}</p>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="record-section">
+            <p style="color: #999; font-style: italic;">Treatment details not available for this visit</p>
+        </div>
+        {% endif %}
+        
+        <div style="margin-top: 2rem; padding-top: 1rem; border-top: 2px solid #eee; text-align: right;">
+            <p style="color: #999; font-size: 0.85rem;">This is an official medical record. Keep it safe for future reference.</p>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+<div class="card no-print">
+    <div style="text-align: center; padding: 3rem;">
+        <p style="font-size: 3rem;">📋</p>
+        <p style="color: #808080; font-size: 1.2rem;">No medical history yet</p>
+        <p style="color: #606060;">Your completed appointments and treatments will appear here</p>
+        <a href="{{ url_for('patient_dashboard') }}" class="btn-primary" style="display: inline-block; margin-top: 1rem; background: #D4A76A;">Book an Appointment</a>
+    </div>
+</div>
+{% endif %}
+
+<div style="margin-top: 2rem;" class="no-print">
+    <a href="{{ url_for('patient_dashboard') }}" class="btn-secondary">← Back to Dashboard</a>
+</div>
+
+{% endblock %}

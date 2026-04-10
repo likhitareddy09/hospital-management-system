@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}My Appointments{% endblock %}
+{% block content %}
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 2rem;">My Appointments (Next 7 Days)</h1>
+
+<div class="card">
+    <h2 class="card-title" style="color: #5C9E7A;">📅 Upcoming Appointments</h2>
+    {% if appointments %}
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Patient</th>
+                <th>Contact</th>
+                <th>Reason</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for apt in appointments %}
+            <tr>
+                <td>{{ apt.appointment_date.strftime('%d %b %Y') }}</td>
+                <td>{{ apt.appointment_time.strftime('%I:%M %p') }}</td>
+                <td>{{ apt.patient.name }}</td>
+                <td>{{ apt.patient.contact }}</td>
+                <td>{{ apt.reason or 'General consultation' }}</td>
+                <td>
+                    <a href="{{ url_for('doctor_patient_history', patient_id=apt.patient.id) }}" style="color: #5C9E7A; text-decoration: none;">View History</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <p style="font-size: 3rem;">📭</p>
+        <p style="color: #808080; font-size: 1.2rem;">No appointments in the next 7 days!</p>
+        <p style="color: #606060;">Time to relax!</p>
+    </div>
+    {% endif %}
+</div>
+
+<div style="margin-top: 2rem;">
+    <a href="{{ url_for('doctor_dashboard') }}" class="btn-secondary">← Back to Dashboard</a>
+</div>
+
+{% endblock %}

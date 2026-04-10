@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment - Step 1{% endblock %}
+{% block content %}
+
+<style>
+    .wizard-steps {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 3rem;
+        gap: 2rem;
+    }
+    .wizard-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .step-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #404040;
+        color: #808080;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+    .step-circle.active {
+        background: #D4A76A;
+        color: #fff;
+    }
+    .date-card {
+        background: #2d2d2d;
+        border: 2px solid #404040;
+        border-radius: 8px;
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .date-card:hover {
+        border-color: #D4A76A;
+        transform: scale(1.05);
+    }
+    .date-card input[type="radio"] {
+        display: none;
+    }
+    .date-card input[type="radio"]:checked + div {
+        border-color: #D4A76A;
+        background: linear-gradient(135deg, #3d3528 0%, #2d2d2d 100%);
+    }
+    .date-card.selected {
+        border-color: #D4A76A;
+        background: linear-gradient(135deg, #3d3528 0%, #2d2d2d 100%);
+    }
+</style>
+
+<div class="wizard-steps">
+    <div class="wizard-step">
+        <div class="step-circle active">1</div>
+        <span style="color: #D4A76A; font-weight: bold;">Select Date</span>
+    </div>
+    <div style="width: 100px; height: 2px; background: #404040; margin-top: 25px;"></div>
+    <div class="wizard-step">
+        <div class="step-circle">2</div>
+        <span style="color: #808080;">Select Time</span>
+    </div>
+    <div style="width: 100px; height: 2px; background: #404040; margin-top: 25px;"></div>
+    <div class="wizard-step">
+        <div class="step-circle">3</div>
+        <span style="color: #808080;">Confirm</span>
+    </div>
+</div>
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 1rem;">Book Appointment with Dr. {{ doctor.name }}</h1>
+<p style="text-align: center; color: #808080; margin-bottom: 3rem;">{{ doctor.department.name }}</p>
+
+<div class="card" style="max-width: 900px; margin: 0 auto;">
+    <h2 class="card-title" style="color: #D4A76A;">Step 1: Select Appointment Date</h2>
+    
+    <form method="POST">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 2rem 0;">
+            {% for date in available_dates %}
+            <label class="date-card{% if loop.first %} selected{% endif %}">
+                <input type="radio" name="appointment_date" value="{{ date.strftime('%Y-%m-%d') }}" {% if loop.first %}checked{% endif %} required>
+                <div>
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">📅</div>
+                    <div style="color: #D4A76A; font-weight: bold; font-size: 1.1rem;">{{ date.strftime('%d') }}</div>
+                    <div style="color: #e0e0e0;">{{ date.strftime('%B') }}</div>
+                    <div style="color: #808080; font-size: 0.85rem;">{{ date.strftime('%A') }}</div>
+                </div>
+            </label>
+            {% endfor %}
+        </div>
+        
+        <div style="display: flex; gap: 1rem;">
+            <a href="{{ url_for('patient_view_doctors', dept_id=doctor.specialization_id) }}" class="btn-secondary" style="flex: 1; text-align: center;">← Back</a>
+            <button type="submit" class="btn-primary" style="flex: 1; background: #D4A76A;">Next: Select Time →</button>
+        </div>
+    </form>
+</div>
+
+<script>
+// Make date cards selectable
+document.querySelectorAll('.date-card').forEach(card => {
+    card.addEventListener('click', function() {
+        document.querySelectorAll('.date-card').forEach(c => c.classList.remove('selected'));
+        this.classList.add('selected');
+        this.querySelector('input[type="radio"]').checked = true;
+    });
+});
+</script>
+
+{% endblock %}

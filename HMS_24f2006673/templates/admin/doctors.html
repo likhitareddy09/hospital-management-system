@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Manage Doctors{% endblock %}
+{% block content %}
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 2rem;">Manage Doctors</h1>
+
+<div class="card" style="background: #2d3d4d; border: 1px solid #4A6B8A;">
+    <form method="GET" action="{{ url_for('admin_doctors') }}" style="display: flex; gap: 1rem; align-items: center;">
+        <input type="text" name="search" class="form-control" placeholder="🔍 Search by name or specialization..." value="{{ request.args.get('search', '') }}" style="flex: 1;">
+        <button type="submit" class="btn-primary">Search</button>
+        {% if request.args.get('search') %}
+        <a href="{{ url_for('admin_doctors') }}" class="btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+<div style="margin-bottom: 2rem; text-align: right;">
+    <a href="{{ url_for('admin_add_doctor') }}" class="btn-primary" style="display: inline-block;">+ Add New Doctor</a>
+</div>
+
+<div class="card">
+    <h2 class="card-title">All Doctors</h2>
+    {% if doctors %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Specialization</th>
+                <th>Contact</th>
+                <th>Experience</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doctor in doctors %}
+            <tr>
+                <td>{{ doctor.name }}</td>
+                <td>{{ doctor.department.name }}</td>
+                <td>{{ doctor.contact }}</td>
+                <td>{{ doctor.experience }} years</td>
+                <td>
+                    <form method="POST" action="{{ url_for('admin_toggle_doctor', doctor_id=doctor.id) }}" style="display: inline;">
+                        <button type="submit" style="background: none; border: none; padding: 0; cursor: pointer;">
+                            {% if doctor.is_active %}
+                            <span style="color: #7a9e7e; font-weight: bold;">✅ Active</span>
+                            {% else %}
+                            <span style="color: #c9766a; font-weight: bold;">❌ Blacklisted</span>
+                            {% endif %}
+                        </button>
+                    </form>
+                </td>
+                <td>
+                    <a href="{{ url_for('admin_edit_doctor', doctor_id=doctor.id) }}" style="color: #4A6B8A; text-decoration: none;">Edit</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <p style="font-size: 3rem;">🩺</p>
+        <p style="color: #808080; font-size: 1.2rem;">Oops! No doctors yet.</p>
+        <p style="color: #606060;">Let's add some heroes in white coats!</p>
+        <a href="{{ url_for('admin_add_doctor') }}" class="btn-primary" style="display: inline-block; margin-top: 1rem;">+ Add First Doctor</a>
+    </div>
+    {% endif %}
+</div>
+
+<div style="margin-top: 2rem;">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn-secondary">← Back to Dashboard</a>
+</div>
+
+{% endblock %}

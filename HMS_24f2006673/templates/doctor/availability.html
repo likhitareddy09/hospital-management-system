@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Update Availability{% endblock %}
+{% block content %}
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 2rem;">Update Your Availability</h1>
+
+<div class="card" style="max-width: 700px; margin: 0 auto;">
+    <form method="POST" action="{{ url_for('doctor_availability') }}">
+        <div class="form-group">
+            <label class="form-label">Working Hours</label>
+            <input type="text" class="form-control" name="working_hours" value="{{ doctor.working_hours }}" placeholder="e.g., 9:00 AM - 5:00 PM">
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Available Days (Next 7 Days)</label>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-top: 0.5rem;">
+                {% set days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] %}
+                {% for day in days %}
+                <label style="display: flex; align-items: center; padding: 0.8rem; background: #2d2d2d; border: 1px solid #404040; border-radius: 5px; cursor: pointer;">
+                    <input type="checkbox" name="days" value="{{ day }}" {% if day in available_days_list %}checked{% endif %} style="margin-right: 0.8rem;">
+                    <span style="color: #e0e0e0;">{{ day }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+            <button type="submit" class="btn-primary" style="flex: 1;">✅ Update Availability</button>
+            <a href="{{ url_for('doctor_dashboard') }}" class="btn-secondary" style="flex: 1; text-align: center;">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<div class="card" style="max-width: 700px; margin: 2rem auto; background: #2d3d4d; border: 1px solid #5C9E7A;">
+    <h3 style="color: #5C9E7A; margin-bottom: 1rem;">💡 Tip</h3>
+    <p style="color: #b0b0b0;">Update your availability regularly so patients can book appointments when you're available!</p>
+</div>
+
+{% endblock %}

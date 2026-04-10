@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment - Step 2{% endblock %}
+{% block content %}
+
+<style>
+    .wizard-steps {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 3rem;
+        gap: 2rem;
+    }
+    .wizard-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .step-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #404040;
+        color: #808080;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+    .step-circle.active {
+        background: #D4A76A;
+        color: #fff;
+    }
+    .step-circle.completed {
+        background: #7a9e7e;
+        color: #fff;
+    }
+    .time-slot {
+        background: #2d2d2d;
+        border: 2px solid #404040;
+        border-radius: 8px;
+        padding: 1rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .time-slot:hover {
+        border-color: #D4A76A;
+    }
+    .time-slot input[type="radio"] {
+        display: none;
+    }
+    .time-slot input[type="radio"]:checked + label {
+        border-color: #D4A76A;
+        background: linear-gradient(135deg, #3d3528 0%, #2d2d2d 100%);
+    }
+    .time-slot.booked {
+        background: #3d2d2d;
+        border-color: #606060;
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+</style>
+
+<div class="wizard-steps">
+    <div class="wizard-step">
+        <div class="step-circle completed">✓</div>
+        <span style="color: #7a9e7e;">Date Selected</span>
+    </div>
+    <div style="width: 100px; height: 2px; background: #D4A76A; margin-top: 25px;"></div>
+    <div class="wizard-step">
+        <div class="step-circle active">2</div>
+        <span style="color: #D4A76A; font-weight: bold;">Select Time</span>
+    </div>
+    <div style="width: 100px; height: 2px; background: #404040; margin-top: 25px;"></div>
+    <div class="wizard-step">
+        <div class="step-circle">3</div>
+        <span style="color: #808080;">Confirm</span>
+    </div>
+</div>
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 1rem;">Book Appointment with Dr. {{ doctor.name }}</h1>
+<p style="text-align: center; color: #D4A76A; margin-bottom: 3rem;">Selected Date: {{ selected_date }}</p>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <h2 class="card-title" style="color: #D4A76A;">Step 2: Select Time Slot</h2>
+    
+    <form method="POST">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+            {% for slot in time_slots %}
+            <label class="time-slot {% if slot in booked_times %}booked{% endif %}">
+                <input type="radio" name="appointment_time" value="{{ slot }}" {% if slot in booked_times %}disabled{% endif %} required>
+                <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🕐</div>
+                <div style="color: #e0e0e0; font-weight: bold;">{{ slot }}</div>
+                {% if slot in booked_times %}
+                <div style="color: #c9766a; font-size: 0.8rem; margin-top: 0.3rem;">Booked</div>
+                {% else %}
+                <div style="color: #7a9e7e; font-size: 0.8rem; margin-top: 0.3rem;">Available</div>
+                {% endif %}
+            </label>
+            {% endfor %}
+        </div>
+        
+        <div style="display: flex; gap: 1rem;">
+            <a href="{{ url_for('patient_book_appointment', doctor_id=doctor.id) }}" class="btn-secondary" style="flex: 1; text-align: center;">← Back</a>
+            <button type="submit" class="btn-primary" style="flex: 1; background: #D4A76A;">Next: Confirm →</button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

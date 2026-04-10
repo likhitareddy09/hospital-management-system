@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Patient History{% endblock %}
+{% block content %}
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 1rem;">Patient Medical History</h1>
+<h2 style="text-align: center; color: #5C9E7A; margin-bottom: 2rem;">{{ patient.name }}</h2>
+
+<div class="card" style="max-width: 800px; margin: 0 auto 2rem;">
+    <h3 class="card-title">Patient Information</h3>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+        <div>
+            <p style="color: #808080; font-size: 0.9rem;">Age</p>
+            <p style="color: #e0e0e0;">{{ patient.age }} years</p>
+        </div>
+        <div>
+            <p style="color: #808080; font-size: 0.9rem;">Gender</p>
+            <p style="color: #e0e0e0;">{{ patient.gender }}</p>
+        </div>
+        <div>
+            <p style="color: #808080; font-size: 0.9rem;">Blood Group</p>
+            <p style="color: #e0e0e0;">{{ patient.blood_group }}</p>
+        </div>
+        <div>
+            <p style="color: #808080; font-size: 0.9rem;">Contact</p>
+            <p style="color: #e0e0e0;">{{ patient.contact }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2 class="card-title" style="color: #5C9E7A;">📋 Treatment History (Timeline)</h2>
+    {% if appointments %}
+    <div style="position: relative; padding-left: 2rem;">
+        <!-- Timeline line -->
+        <div style="position: absolute; left: 0.5rem; top: 0; bottom: 0; width: 2px; background: #404040;"></div>
+        
+        {% for apt in appointments %}
+        <div style="position: relative; margin-bottom: 2rem; padding: 1rem; background: #2d2d2d; border: 1px solid #404040; border-radius: 8px;">
+            <!-- Timeline dot -->
+            <div style="position: absolute; left: -1.5rem; top: 1.5rem; width: 12px; height: 12px; background: #5C9E7A; border-radius: 50%; border: 2px solid #1a1a1a;"></div>
+            
+            <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 0.5rem;">
+                <strong style="color: #5C9E7A; font-size: 1.1rem;">{{ apt.appointment_date.strftime('%d %B %Y') }}</strong>
+                <span style="color: #808080; font-size: 0.9rem; margin-left: auto;">Dr. {{ apt.doctor.name }}</span>
+            </div>
+            
+            {% if apt.treatment %}
+            <div style="margin-top: 1rem;">
+                <p style="color: #b0b0b0; font-size: 0.9rem; margin-bottom: 0.3rem;"><strong>Diagnosis:</strong></p>
+                <p style="color: #e0e0e0; margin-bottom: 1rem;">{{ apt.treatment.diagnosis }}</p>
+                
+                <p style="color: #b0b0b0; font-size: 0.9rem; margin-bottom: 0.3rem;"><strong>Prescription:</strong></p>
+                <p style="color: #e0e0e0; margin-bottom: 1rem;">{{ apt.treatment.prescription }}</p>
+                
+                {% if apt.treatment.notes %}
+                <p style="color: #b0b0b0; font-size: 0.9rem; margin-bottom: 0.3rem;"><strong>Notes:</strong></p>
+                <p style="color: #808080;">{{ apt.treatment.notes }}</p>
+                {% endif %}
+            </div>
+            {% else %}
+            <p style="color: #808080; font-style: italic;">No treatment details recorded</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <p style="font-size: 3rem;">📭</p>
+        <p style="color: #808080; font-size: 1.2rem;">No treatment history yet</p>
+        <p style="color: #606060;">This patient hasn't had any completed appointments</p>
+    </div>
+    {% endif %}
+</div>
+
+<div style="margin-top: 2rem;">
+    <a href="{{ url_for('doctor_dashboard') }}" class="btn-secondary">← Back to Dashboard</a>
+</div>
+
+{% endblock %}

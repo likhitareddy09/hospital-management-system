@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My Patients{% endblock %}
+{% block content %}
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 2rem;">👥 My Patients</h1>
+
+<div class="card">
+    <h2 class="card-title" style="color: #D4A76A;">Patient List</h2>
+    
+    {% if patients %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Blood Group</th>
+                <th>Contact</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for patient in patients %}
+            <tr>
+                <td>{{ patient.name }}</td>
+                <td>{{ patient.age }} years</td>
+                <td>{{ patient.gender }}</td>
+                <td>{{ patient.blood_group }}</td>
+                <td>{{ patient.contact }}</td>
+                <td>
+                    <a href="{{ url_for('doctor_patient_history', patient_id=patient.id) }}" style="color: #D4A76A; text-decoration: none;">📋 View History</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <p style="font-size: 3rem;">👥</p>
+        <p style="color: #808080; font-size: 1.2rem;">No patients yet</p>
+        <p style="color: #606060;">Patients who book appointments with you will appear here!</p>
+    </div>
+    {% endif %}
+</div>
+
+<div style="margin-top: 2rem;">
+    <a href="{{ url_for('doctor_dashboard') }}" class="btn-secondary">← Back to Dashboard</a>
+</div>
+
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}My Appointments{% endblock %}
+{% block content %}
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 2rem;">My Appointments</h1>
+
+<div class="card">
+    <h2 class="card-title" style="color: #D4A76A;">📅 Upcoming Appointments</h2>
+    {% if upcoming %}
+    <div style="display: grid; gap: 1rem;">
+        {% for apt in upcoming %}
+        <div style="background: #2d2d2d; border-left: 4px solid #D4A76A; padding: 1.5rem; border-radius: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div style="flex: 1;">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                        <div style="background: linear-gradient(135deg, #D4A76A 0%, #A88555 100%); width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 1.3rem;">
+                            {{ apt.doctor.name[0] }}
+                        </div>
+                        <div>
+                            <h3 style="color: #D4A76A; margin-bottom: 0.3rem;">Dr. {{ apt.doctor.name }}</h3>
+                            <p style="color: #808080; font-size: 0.9rem;">{{ apt.doctor.department.name }}</p>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                        <div>
+                            <p style="color: #606060; font-size: 0.85rem;">Date</p>
+                            <p style="color: #e0e0e0; font-weight: bold;">{{ apt.appointment_date.strftime('%d %b %Y') }}</p>
+                        </div>
+                        <div>
+                            <p style="color: #606060; font-size: 0.85rem;">Time</p>
+                            <p style="color: #e0e0e0; font-weight: bold;">{{ apt.appointment_time.strftime('%I:%M %p') }}</p>
+                        </div>
+                        <div>
+                            <p style="color: #606060; font-size: 0.85rem;">Status</p>
+                            <p style="color: #7a9e7e; font-weight: bold;">✓ {{ apt.status }}</p>
+                        </div>
+                    </div>
+                    {% if apt.reason %}
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #404040;">
+                        <p style="color: #606060; font-size: 0.85rem;">Reason</p>
+                        <p style="color: #b0b0b0;">{{ apt.reason }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-left: 1rem;">
+                    <a href="{{ url_for('patient_reschedule_appointment', appointment_id=apt.id) }}" style="background: #4A6B8A; color: #fff; padding: 0.6rem 1.2rem; border-radius: 5px; text-decoration: none; text-align: center; white-space: nowrap;">📅 Reschedule</a>
+                    <form method="POST" action="{{ url_for('patient_cancel_appointment', appointment_id=apt.id) }}" style="display: inline;">
+                        <button type="submit" onclick="return confirm('Are you sure you want to cancel this appointment?')" style="background: #c9766a; color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: 5px; cursor: pointer; white-space: nowrap; width: 100%;">❌ Cancel</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <p style="font-size: 3rem;">📭</p>
+        <p style="color: #808080; font-size: 1.2rem;">No upcoming appointments</p>
+        <p style="color: #606060;">Ready to book your next checkup?</p>
+        <a href="{{ url_for('patient_dashboard') }}" class="btn-primary" style="display: inline-block; margin-top: 1rem; background: #D4A76A;">Find a Doctor</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <h2 class="card-title" style="color: #808080;">📋 Past Appointments</h2>
+    {% if past %}
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Doctor</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for apt in past %}
+            <tr>
+                <td>{{ apt.appointment_date.strftime('%d %b %Y') }}</td>
+                <td>{{ apt.appointment_time.strftime('%I:%M %p') }}</td>
+                <td>Dr. {{ apt.doctor.name }}</td>
+                <td>{{ apt.doctor.department.name }}</td>
+                <td>
+                    {% if apt.status == 'Completed' %}
+                    <span style="color: #7a9e7e;">✅ Completed</span>
+                    {% else %}
+                    <span style="color: #c9766a;">❌ Cancelled</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if apt.status == 'Completed' and apt.treatment %}
+                    <a href="{{ url_for('patient_history') }}" style="color: #D4A76A; text-decoration: none;">View Treatment</a>
+                    {% else %}
+                    <span style="color: #606060;">-</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align: center; padding: 2rem;">
+        <p style="color: #808080;">No past appointments yet</p>
+    </div>
+    {% endif %}
+</div>
+
+<div style="margin-top: 2rem;">
+    <a href="{{ url_for('patient_dashboard') }}" class="btn-secondary">← Back to Dashboard</a>
+</div>
+
+{% endblock %}

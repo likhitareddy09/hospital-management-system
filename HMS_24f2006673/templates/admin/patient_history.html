@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Patient History - {{ patient.name }}{% endblock %}
+{% block content %}
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 2rem;">Medical History: {{ patient.name }}</h1>
+
+<div class="card">
+    <h2 class="card-title">Patient Information</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+        <div>
+            <p style="color: #808080; font-size: 0.9rem;">Age</p>
+            <p style="color: #e0e0e0; font-weight: bold;">{{ patient.age }} years</p>
+        </div>
+        <div>
+            <p style="color: #808080; font-size: 0.9rem;">Blood Group</p>
+            <p style="color: #e0e0e0; font-weight: bold;">{{ patient.blood_group }}</p>
+        </div>
+        <div>
+            <p style="color: #808080; font-size: 0.9rem;">Contact</p>
+            <p style="color: #e0e0e0; font-weight: bold;">{{ patient.contact }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2 class="card-title">Treatment History</h2>
+    {% if appointments %}
+    {% for apt in appointments %}
+    <div style="background: #2d2d2d; border-left: 4px solid #4A6B8A; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+            <div>
+                <h3 style="color: #4A6B8A;">{{ apt.appointment_date.strftime('%d %B %Y') }}</h3>
+                <p style="color: #808080;">Dr. {{ apt.doctor.name }} - {{ apt.doctor.department.name }}</p>
+            </div>
+            <span style="color: #7a9e7e;">✅ Completed</span>
+        </div>
+        
+        {% if apt.treatment %}
+        <div style="margin-top: 1rem;">
+            <p style="color: #808080; font-size: 0.9rem;">Diagnosis</p>
+            <p style="color: #e0e0e0;">{{ apt.treatment.diagnosis }}</p>
+        </div>
+        <div style="margin-top: 1rem;">
+            <p style="color: #808080; font-size: 0.9rem;">Prescription</p>
+            <p style="color: #e0e0e0;">{{ apt.treatment.prescription }}</p>
+        </div>
+        {% if apt.treatment.notes %}
+        <div style="margin-top: 1rem;">
+            <p style="color: #808080; font-size: 0.9rem;">Notes</p>
+            <p style="color: #e0e0e0;">{{ apt.treatment.notes }}</p>
+        </div>
+        {% endif %}
+        {% else %}
+        <p style="color: #808080; font-style: italic;">No treatment details recorded.</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <p style="font-size: 3rem;">📭</p>
+        <p style="color: #808080;">No treatment history yet.</p>
+    </div>
+    {% endif %}
+</div>
+
+<div style="margin-top: 2rem;">
+    <a href="{{ url_for('admin_search_patients') }}" class="btn-secondary">← Back to Patients</a>
+</div>
+
+{% endblock %}

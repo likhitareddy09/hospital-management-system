@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Add Doctor{% endblock %}
+
+{% block content %}
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 2rem;">Add New Doctor</h1>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <form method="POST" action="{{ url_for('admin_add_doctor') }}">
+        <h3 style="color: #5C7A5C; margin-bottom: 1rem;">Account Information</h3>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label class="form-label" for="username">Username *</label>
+                <input type="text" class="form-control" id="username" name="username" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="email">Email *</label>
+                <input type="email" class="form-control" id="email" name="email" required>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label" for="password">Password *</label>
+            <input type="password" class="form-control" id="password" name="password" required>
+        </div>
+        
+        <h3 style="color: #5C7A5C; margin: 2rem 0 1rem;">Doctor Information</h3>
+        
+        <div class="form-group">
+            <label class="form-label" for="name">Full Name *</label>
+            <input type="text" class="form-control" id="name" name="name" required>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label class="form-label" for="specialization">Specialization *</label>
+                <select class="form-control" id="specialization" name="specialization" required>
+                    <option value="">-- Select Specialization --</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}">{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="contact">Contact Number *</label>
+                <input type="tel" class="form-control" id="contact" name="contact" required>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label class="form-label" for="qualification">Qualification *</label>
+                <input type="text" class="form-control" id="qualification" name="qualification" placeholder="e.g., MBBS, MD" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="experience">Experience (years) *</label>
+                <input type="number" class="form-control" id="experience" name="experience" min="0" required>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label" for="working_hours">Working Hours</label>
+            <input type="text" class="form-control" id="working_hours" name="working_hours" placeholder="e.g., 9:00 AM - 5:00 PM">
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label" for="available_days">Available Days</label>
+            <input type="text" class="form-control" id="available_days" name="available_days" placeholder="e.g., Monday,Tuesday,Wednesday,Thursday,Friday">
+        </div>
+        
+        <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+            <button type="submit" class="btn-primary" style="flex: 1;">Add Doctor</button>
+            <a href="{{ url_for('admin_doctors') }}" class="btn-secondary" style="flex: 1; text-align: center;">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard{% endblock %}
+{% block content %}
+
+<style>
+    .mini-circle {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: conic-gradient(#5C9E7A 0% 70%, #2d2d2d 70% 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+    .mini-circle-inner {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: #1a1a1a;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    .mini-number {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #5C9E7A;
+    }
+    .mini-label {
+        font-size: 0.75rem;
+        color: #b0b0b0;
+    }
+</style>
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 1rem;">Doctor Dashboard</h1>
+<h2 style="text-align: center; color: #5C9E7A; margin-bottom: 2rem;">Welcome, Dr. {{ doctor.name }}!</h2>
+
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem; max-width: 900px; margin-left: auto; margin-right: auto;">
+    <div class="card" style="text-align: center; padding: 1rem;">
+        <div class="mini-circle">
+            <div class="mini-circle-inner">
+                <div class="mini-number">{{ today_appointments|length }}</div>
+                <div class="mini-label">Today</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card" style="text-align: center; padding: 1rem;">
+        <div class="mini-circle">
+            <div class="mini-circle-inner">
+                <div class="mini-number">{{ total_patients }}</div>
+                <div class="mini-label">Patients</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card" style="text-align: center; padding: 1rem;">
+        <div class="mini-circle">
+            <div class="mini-circle-inner">
+                <div class="mini-number">{{ upcoming_appointments }}</div>
+                <div class="mini-label">Upcoming</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2 class="card-title" style="color: #5C9E7A;">📅 Today's Appointments</h2>
+    {% if today_appointments %}
+    <div style="display: grid; gap: 1rem;">
+        {% for appointment in today_appointments %}
+        <div style="background: #2d2d2d; border: 1px solid #404040; border-left: 4px solid #6BA8C4; padding: 1rem; border-radius: 5px; display: flex; justify-content: space-between; align-items: center;">
+            <div style="flex: 1;">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                    <span style="background: #6BA8C4; color: #fff; padding: 0.3rem 0.6rem; border-radius: 5px; font-size: 0.85rem;">
+                        {{ appointment.appointment_time.strftime('%I:%M %p') }}
+                    </span>
+                    <strong style="color: #e0e0e0;">{{ appointment.patient.name }}</strong>
+                </div>
+                <p style="color: #808080; font-size: 0.9rem; margin: 0;">{{ appointment.reason or 'General consultation' }}</p>
+                <p style="color: #606060; font-size: 0.85rem; margin-top: 0.3rem;">Contact: {{ appointment.patient.contact }}</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <form method="POST" action="{{ url_for('doctor_complete_appointment', appointment_id=appointment.id) }}" style="display: inline;">
+                    <button type="submit" style="background: #5C9E7A; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; white-space: nowrap;">✓ Complete</button>
+                </form>
+                <form method="POST" action="{{ url_for('doctor_cancel_appointment', appointment_id=appointment.id) }}" style="display: inline;">
+                    <button type="submit" style="background: #c9766a; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; white-space: nowrap;">✗ Cancel</button>
+                </form>
+                <a href="{{ url_for('doctor_add_treatment', appointment_id=appointment.id) }}" style="background: #4A6B8A; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 5px; text-decoration: none; display: inline-block; white-space: nowrap;">📝 Treatment</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <p style="font-size: 3rem;">☕</p>
+        <p style="color: #808080; font-size: 1.2rem;">All done for today!</p>
+        <p style="color: #606060;">Time for a well-deserved break!</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2 class="card-title">Quick Actions</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+        <a href="{{ url_for('doctor_appointments') }}" class="btn-primary" style="text-align: center; padding: 1rem;">View All Appointments</a>
+        <a href="{{ url_for('doctor_availability') }}" class="btn-primary" style="text-align: center; padding: 1rem;">Update Availability</a>
+        
+    </div><a href="{{ url_for('doctor_patients') }}" class="btn-primary" style="text-align: center; padding: 1rem;">My Patients</a></div>
+
+<div class="card" style="background: linear-gradient(135deg, #3d4d3d 0%, #1a1a1a 100%); border: 1px solid #5C9E7A;">
+    <h2 class="card-title" style="color: #5C9E7A;">💡 Daily Health Tip</h2>
+    <p style="color: #b0b0b0; font-size: 1.1rem;">{{ health_tip }}</p>
+</div>
+
+{% endblock %}

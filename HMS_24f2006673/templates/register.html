@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Hospital Management System{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto;">
+    <div class="card" style="border-radius: 8px;">
+        <h2 class="card-title" style="text-align: center; font-size: 1.5rem;">Patient Registration</h2>
+        <p style="text-align: center; color: #808080; margin-bottom: 2rem;">Create your account</p>
+        
+        <form method="POST" action="{{ url_for('register') }}">
+            <h3 style="color: #b0b0b0; font-size: 1rem; margin-bottom: 1rem; border-bottom: 1px solid #404040; padding-bottom: 0.5rem;">Account Information</h3>
+            
+            <div class="form-group">
+                <label class="form-label" for="username">Username</label>
+                <input type="text" class="form-control" id="username" name="username" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="email">Email</label>
+                <input type="email" class="form-control" id="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+
+            <h3 style="color: #b0b0b0; font-size: 1rem; margin: 1.5rem 0 1rem; border-bottom: 1px solid #404040; padding-bottom: 0.5rem;">Personal Information</h3>
+
+            <div class="form-group">
+                <label class="form-label" for="name">Full Name</label>
+                <input type="text" class="form-control" id="name" name="name" required>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label class="form-label" for="age">Age</label>
+                    <input type="number" class="form-control" id="age" name="age" min="1" max="120" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="gender">Gender</label>
+                    <select class="form-select" id="gender" name="gender" required>
+                        <option value="">Select</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="contact">Contact Number</label>
+                <input type="tel" class="form-control" id="contact" name="contact" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="address">Address</label>
+                <textarea class="form-control" id="address" name="address" rows="2" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="blood_group">Blood Group</label>
+                <select class="form-select" id="blood_group" name="blood_group" required>
+                    <option value="">Select</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1.5rem;">Register</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #404040;">
+            <p style="color: #808080; font-size: 0.9rem;">
+                Already have an account? <a href="{{ url_for('login') }}" style="color: #4a7c7e; text-decoration: none;">Login here</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

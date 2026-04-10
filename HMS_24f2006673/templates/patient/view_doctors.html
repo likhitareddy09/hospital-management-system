@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}{{ department.name }} Doctors{% endblock %}
+{% block content %}
+
+<style>
+    .doctor-card {
+        background: #2d2d2d;
+        border: 2px solid #404040;
+        border-radius: 10px;
+        padding: 1.5rem;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .doctor-card:hover {
+        border-color: #D4A76A;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(212, 167, 106, 0.3);
+    }
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.7);
+    }
+    .modal-content {
+        background-color: #2d2d2d;
+        margin: 5% auto;
+        padding: 2rem;
+        border: 2px solid #D4A76A;
+        border-radius: 12px;
+        width: 80%;
+        max-width: 600px;
+    }
+    .close {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .close:hover { color: #D4A76A; }
+</style>
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 1rem;">{{ department.name }}</h1>
+<p style="text-align: center; color: #808080; margin-bottom: 2rem;">{{ department.description }}</p>
+
+<div class="card">
+    <h2 class="card-title" style="color: #D4A76A;">Available Doctors</h2>
+    {% if doctors %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+        {% for doctor in doctors %}
+        <div class="doctor-card" data-doctor-id="{{ doctor.id }}" 
+             data-name="{{ doctor.name }}" 
+             data-qual="{{ doctor.qualification }}" 
+             data-exp="{{ doctor.experience }}" 
+             data-hours="{{ doctor.working_hours or 'Not set' }}" 
+             data-days="{{ doctor.available_days or 'Not set' }}" 
+             data-rating="{{ doctor.rating }}"
+             onclick="showModal(this)">
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #D4A76A 0%, #A88555 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #fff; font-weight: bold;">
+                    {{ doctor.name[0] }}
+                </div>
+                <div style="flex: 1;">
+                    <h3 style="color: #D4A76A; margin-bottom: 0.3rem;">Dr. {{ doctor.name }}</h3>
+                    <p style="color: #808080; font-size: 0.9rem;">{{ doctor.qualification }}</p>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-bottom: 1rem;">
+                <div>
+                    <p style="color: #606060; font-size: 0.85rem;">Experience</p>
+                    <p style="color: #e0e0e0;">{{ doctor.experience }} years</p>
+                </div>
+                <div>
+                    <p style="color: #606060; font-size: 0.85rem;">Rating</p>
+                    <p style="color: #D4A76A;">⭐ {{ doctor.rating }}/5</p>
+                </div>
+            </div>
+            <button type="button" style="width: 100%; background: #D4A76A; color: #fff; border: none; padding: 0.7rem; border-radius: 5px; cursor: pointer; font-weight: bold;">View Profile & Book</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <p style="font-size: 3rem;">😔</p>
+        <p style="color: #808080; font-size: 1.2rem;">No doctors available in this department</p>
+        <p style="color: #606060;">Please check back later!</p>
+    </div>
+    {% endif %}
+</div>
+
+<div style="margin-top: 2rem;">
+    <a href="{{ url_for('patient_dashboard') }}" class="btn-secondary">← Back to Dashboard</a>
+</div>
+
+<!-- Modal -->
+<div id="doctorModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+            <div id="modalAvatar" style="width: 80px; height: 80px; background: linear-gradient(135deg, #D4A76A 0%, #A88555 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #fff; font-weight: bold;"></div>
+            <div>
+                <h2 id="modalName" style="color: #D4A76A; margin-bottom: 0.5rem;"></h2>
+                <p id="modalQual" style="color: #808080;"></p>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem;">
+            <div>
+                <p style="color: #606060; font-size: 0.9rem;">Experience</p>
+                <p id="modalExp" style="color: #e0e0e0; font-weight: bold;"></p>
+            </div>
+            <div>
+                <p style="color: #606060; font-size: 0.9rem;">Rating</p>
+                <p id="modalRating" style="color: #D4A76A; font-weight: bold;"></p>
+            </div>
+            <div>
+                <p style="color: #606060; font-size: 0.9rem;">Working Hours</p>
+                <p id="modalHours" style="color: #e0e0e0;"></p>
+            </div>
+            <div>
+                <p style="color: #606060; font-size: 0.9rem;">Available Days</p>
+                <p id="modalDays" style="color: #e0e0e0;"></p>
+            </div>
+        </div>
+        
+        <a id="bookButton" href="#" class="btn-primary" style="display: block; text-align: center; padding: 1rem; font-size: 1.1rem; background: #D4A76A;">📅 Book Appointment</a>
+    </div>
+</div>
+
+<script>
+function showModal(element) {
+    const id = element.getAttribute('data-doctor-id');
+    const name = element.getAttribute('data-name');
+    const qual = element.getAttribute('data-qual');
+    const exp = element.getAttribute('data-exp');
+    const hours = element.getAttribute('data-hours');
+    const days = element.getAttribute('data-days');
+    const rating = element.getAttribute('data-rating');
+    
+    document.getElementById('modalAvatar').textContent = name.charAt(0);
+    document.getElementById('modalName').textContent = 'Dr. ' + name;
+    document.getElementById('modalQual').textContent = qual;
+    document.getElementById('modalExp').textContent = exp + ' years';
+    document.getElementById('modalRating').textContent = '⭐ ' + rating + '/5';
+    document.getElementById('modalHours').textContent = hours;
+    document.getElementById('modalDays').textContent = days;
+    document.getElementById('bookButton').href = '/patient/book/' + id;
+    document.getElementById('doctorModal').style.display = 'block';
+}
+
+function closeModal() {
+    document.getElementById('doctorModal').style.display = 'none';
+}
+
+window.onclick = function(event) {
+    const modal = document.getElementById('doctorModal');
+    if (event.target == modal) {
+        closeModal();
+    }
+}
+</script>
+
+{% endblock %}

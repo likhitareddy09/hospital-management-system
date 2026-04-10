@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard{% endblock %}
+{% block content %}
+
+<style>
+    .profile-card {
+        background: linear-gradient(135deg, #3d3528 0%, #2d2d2d 100%);
+        border: 2px solid #D4A76A;
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    .dept-card {
+        background: #2d2d2d;
+        border: 2px solid #404040;
+        border-radius: 10px;
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .dept-card:hover {
+        border-color: #D4A76A;
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(212, 167, 106, 0.3);
+    }
+    .editable-field {
+        cursor: pointer;
+        padding: 0.3rem 0.5rem;
+        border-radius: 5px;
+        transition: background 0.2s;
+    }
+    .editable-field:hover {
+        background: #3d3d3d;
+    }
+</style>
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 1rem;">Patient Dashboard</h1>
+<h2 style="text-align: center; color: #D4A76A; margin-bottom: 2rem;">Welcome, {{ patient.name }}!</h2>
+
+<!-- Health Profile Card -->
+<div class="profile-card">
+    <h2 style="color: #D4A76A; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+        🏥 Your Health Profile
+        <span style="font-size: 0.8rem; color: #808080; font-weight: normal;">(Click any field to edit)</span>
+    </h2>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
+        <div>
+            <p style="color: #808080; font-size: 0.9rem; margin-bottom: 0.3rem;">Full Name</p>
+            <p class="editable-field" onclick="editField('name', '{{ patient.name }}')" style="color: #e0e0e0; font-weight: bold;">{{ patient.name }}</p>
+        </div>
+        <div>
+            <p style="color: #808080; font-size: 0.9rem; margin-bottom: 0.3rem;">Age</p>
+            <p class="editable-field" onclick="editField('age', '{{ patient.age }}')" style="color: #e0e0e0; font-weight: bold;">{{ patient.age }} years</p>
+        </div>
+        <div>
+            <p style="color: #808080; font-size: 0.9rem; margin-bottom: 0.3rem;">Gender</p>
+            <p style="color: #e0e0e0; font-weight: bold;">{{ patient.gender }}</p>
+        </div>
+        <div>
+            <p style="color: #808080; font-size: 0.9rem; margin-bottom: 0.3rem;">Blood Group</p>
+            <p class="editable-field" onclick="editField('blood_group', '{{ patient.blood_group }}')" style="color: #e0e0e0; font-weight: bold;">{{ patient.blood_group }}</p>
+        </div>
+        <div>
+            <p style="color: #808080; font-size: 0.9rem; margin-bottom: 0.3rem;">Contact</p>
+            <p class="editable-field" onclick="editField('contact', '{{ patient.contact }}')" style="color: #e0e0e0; font-weight: bold;">{{ patient.contact }}</p>
+        </div>
+        <div>
+            <p style="color: #808080; font-size: 0.9rem; margin-bottom: 0.3rem;">Email</p>
+            <p style="color: #e0e0e0; font-weight: bold;">{{ patient.user.email }}</p>
+        </div>
+    </div>
+    <div style="margin-top: 1rem;">
+        <p style="color: #808080; font-size: 0.9rem; margin-bottom: 0.3rem;">Address</p>
+        <p class="editable-field" onclick="editField('address', '{{ patient.address }}')" style="color: #e0e0e0;">{{ patient.address }}</p>
+    </div>
+</div>
+
+<!-- Upcoming Appointments -->
+<div class="card">
+    <h2 class="card-title" style="color: #D4A76A;">📅 Upcoming Appointments</h2>
+    {% if upcoming_appointments %}
+    <div style="display: grid; gap: 1rem;">
+        {% for apt in upcoming_appointments %}
+        <div style="background: #2d2d2d; border-left: 4px solid #D4A76A; padding: 1rem; border-radius: 5px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <strong style="color: #D4A76A;">{{ apt.appointment_date.strftime('%d %B %Y') }}</strong>
+                <span style="color: #808080; margin-left: 1rem;">{{ apt.appointment_time.strftime('%I:%M %p') }}</span>
+                <p style="color: #e0e0e0; margin-top: 0.5rem;">Dr. {{ apt.doctor.name }} - {{ apt.doctor.department.name }}</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <a href="{{ url_for('patient_reschedule_appointment', appointment_id=apt.id) }}" style="background: #4A6B8A; color: #fff; padding: 0.5rem 1rem; border-radius: 5px; text-decoration: none;">📅 Reschedule</a>
+                <form method="POST" action="{{ url_for('patient_cancel_appointment', appointment_id=apt.id) }}" style="display: inline;">
+                    <button type="submit" style="background: #c9766a; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer;">❌ Cancel</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 2rem;">
+        <p style="font-size: 2.5rem;">📭</p>
+        <p style="color: #808080;">No upcoming appointments!</p>
+    </div>
+    {% endif %}
+    <div style="margin-top: 1rem; text-align: right;">
+        <a href="{{ url_for('patient_appointments') }}" style="color: #D4A76A; text-decoration: none;">View All Appointments →</a>
+    </div>
+</div>
+
+<!-- Browse Departments -->
+<div class="card">
+    <h2 class="card-title" style="color: #D4A76A;">🏥 Find a Doctor by Specialization</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+        {% for dept in departments %}
+        <a href="{{ url_for('patient_view_doctors', dept_id=dept.id) }}" style="text-decoration: none;">
+            <div class="dept-card">
+                <p style="font-size: 2.5rem; margin-bottom: 0.5rem;">🩺</p>
+                <h4 style="color: #D4A76A; margin-bottom: 0.5rem;">{{ dept.name }}</h4>
+                <p style="color: #808080; font-size: 0.85rem;">{{ dept.description[:50] }}...</p>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2rem;">
+    <a href="{{ url_for('patient_appointments') }}" class="btn-primary" style="text-align: center; padding: 1.5rem; background: #D4A76A;">📅 My Appointments</a>
+    <a href="{{ url_for('patient_history') }}" class="btn-primary" style="text-align: center; padding: 1.5rem; background: #D4A76A;">📋 Treatment History</a>
+    <a href="#departments" class="btn-primary" style="text-align: center; padding: 1.5rem; background: #D4A76A;">🔍 Find Doctors</a>
+</div>
+
+<script>
+function editField(field, currentValue) {
+    const newValue = prompt(`Edit ${field}:`, currentValue);
+    if (newValue && newValue !== currentValue) {
+        fetch('{{ url_for("patient_update_profile") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `field=${field}&value=${encodeURIComponent(newValue)}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+}
+</script>
+
+{% endblock %}

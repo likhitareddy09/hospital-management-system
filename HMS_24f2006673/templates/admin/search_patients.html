@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Search Patients{% endblock %}
+{% block content %}
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 2rem;">Search Patients</h1>
+
+<div class="card" style="background: #2d3d4d; border: 1px solid #4A6B8A;">
+    <form method="POST" action="{{ url_for('admin_search_patients') }}" style="display: flex; gap: 1rem; align-items: center;">
+        <input type="text" name="search" class="form-control" placeholder="🔍 Search by name, contact, or email..." value="{{ search_query }}" style="flex: 1;" required>
+        <button type="submit" class="btn-primary">Search</button>
+    </form>
+</div>
+
+{% if search_query %}
+<div class="card">
+    <h2 class="card-title">Search Results for "{{ search_query }}"</h2>
+    {% if patients %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Contact</th>
+                <th>Blood Group</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for patient in patients %}
+            <tr>
+                <td>{{ patient.name }}</td>
+                <td>{{ patient.age }}</td>
+                <td>{{ patient.gender }}</td>
+                <td>{{ patient.contact }}</td>
+                <td>{{ patient.blood_group }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('admin_toggle_patient', patient_id=patient.id) }}" style="display: inline;">
+                        <button type="submit" style="background: none; border: none; padding: 0; cursor: pointer;">
+                            {% if patient.is_active %}
+                            <span style="color: #7a9e7e; font-weight: bold;">✅ Active</span>
+                            {% else %}
+                            <span style="color: #c9766a; font-weight: bold;">❌ Blacklisted</span>
+                            {% endif %}
+                        </button>
+                    </form>
+                </td>
+                <td>
+                    <a href="{{ url_for('admin_patient_history', patient_id=patient.id) }}" style="color: #4A6B8A; text-decoration: none;">📋 View History</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <p style="font-size: 3rem;">🔍</p>
+        <p style="color: #808080; font-size: 1.2rem;">Hmm... we couldn't find anyone matching that.</p>
+        <p style="color: #606060;">Try searching with a different name, contact, or email!</p>
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 3rem;">
+    <p style="font-size: 3rem;">🏥</p>
+    <p style="color: #808080; font-size: 1.2rem;">Ready to search?</p>
+    <p style="color: #606060;">Enter a patient's name, contact number, or email above to find them!</p>
+</div>
+{% endif %}
+
+<div style="margin-top: 2rem;">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn-secondary">← Back to Dashboard</a>
+</div>
+
+{% endblock %}

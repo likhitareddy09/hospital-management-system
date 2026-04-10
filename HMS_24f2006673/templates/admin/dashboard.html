@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+
+<h1 style="text-align: center; color: #e0e0e0; margin-bottom: 1rem;">Hospital Management System</h1>
+<h2 style="text-align: center; color: #4A6B8A; margin-bottom: 2rem;">Admin Dashboard</h2>
+
+<style>
+    .circle-stat {
+        text-align: center;
+        position: relative;
+        width: 200px;
+        height: 200px;
+        margin: 0 auto;
+    }
+    .circle-progress {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: conic-gradient(#4A6B8A 0% 75%, #2d2d2d 75% 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+    .circle-inner {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: #1a1a1a;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    .circle-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #4A6B8A;
+    }
+    .circle-label {
+        font-size: 0.9rem;
+        color: #b0b0b0;
+        margin-top: 0.5rem;
+    }
+</style>
+
+<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; margin-bottom: 3rem; max-width: 800px; margin-left: auto; margin-right: auto;">
+    <div class="card">
+        <div class="circle-stat">
+            <div class="circle-progress">
+                <div class="circle-inner">
+                    <div class="circle-number">{{ total_doctors }}</div>
+                    <div class="circle-label">Doctors</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="circle-stat">
+            <div class="circle-progress">
+                <div class="circle-inner">
+                    <div class="circle-number">{{ total_patients }}</div>
+                    <div class="circle-label">Patients</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="circle-stat">
+            <div class="circle-progress">
+                <div class="circle-inner">
+                    <div class="circle-number">{{ total_appointments }}</div>
+                    <div class="circle-label">Appointments</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="circle-stat">
+            <div class="circle-progress">
+                <div class="circle-inner">
+                    <div class="circle-number">{{ upcoming_appointments }}</div>
+                    <div class="circle-label">Upcoming</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2 class="card-title" style="text-align: center;">Quick Actions</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; max-width: 900px; margin: 2rem auto 0;">
+        <a href="{{ url_for('admin_doctors') }}" class="btn-primary" style="display: block; padding: 1.5rem; text-align: center;">
+            👨‍⚕️ Manage Doctors
+        </a>
+        <a href="{{ url_for('admin_search_patients') }}" class="btn-primary" style="display: block; padding: 1.5rem; text-align: center;">
+            👥 Manage Patients
+        </a>
+        <a href="{{ url_for('admin_appointments') }}" class="btn-primary" style="display: block; padding: 1.5rem; text-align: center;">
+            📅 View Appointments
+        </a>
+    </div>
+</div>
+
+<div class="card" style="background: linear-gradient(135deg, #2d3d4d 0%, #1a1a1a 100%); border: 1px solid #4A6B8A;">
+    <h2 class="card-title" style="color: #4A6B8A;">🎉 Welcome to Your Command Center!</h2>
+    <p style="color: #b0b0b0;">Manage your hospital with ease. Use the quick actions above to get started!</p>
+    <p style="color: #808080; font-size: 0.9rem; margin-top: 0.5rem;">💡 Tip: Click on "Manage Doctors" to add new doctors to your team!</p>
+</div>
+
+{% endblock %}
